@@ -19,6 +19,7 @@
         "coverage",
         "dist/**/*",
         "exemplos",
+        "ferramentas",
         "jest.config.ts",
         "node_modules",
         "testes"
