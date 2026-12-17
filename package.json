@@ -1,0 +1,35 @@
+{
+  "name": "@designliquido/portugues-puro-llvm",
+  "version": "0.0.0",
+  "description": "Compilador LLVM para a linguagem Português Puro, utilizando @designliquido/portugues-puro como núcleo.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "portugues-puro-llvm": "./dist/ilc.js"
+  },
+  "author": "Leonel Sanches da Silva",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DesignLiquido/portugues-puro-llvm.git"
+  },
+  "scripts": {
+    "empacotar": "rimraf ./dist && tsc",
+    "testes-unitarios": "jest --coverage",
+    "executar": "ts-node fontes/ilc.ts"
+  },
+  "dependencies": {
+    "@designliquido/llvm-bindings": "^10.1.0",
+    "@designliquido/portugues-puro": "^0.0.0",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.9.0",
+    "jest": "^29.7.0",
+    "rimraf": "^6.1.3",
+    "ts-jest": "^29.4.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2"
+  }
+}
