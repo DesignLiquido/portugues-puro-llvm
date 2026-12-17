@@ -13,11 +13,15 @@
     "type": "git",
     "url": "git+https://github.com/DesignLiquido/portugues-puro-llvm.git"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "empacotar": "yarn rimraf ./dist && tsc && yarn copyfiles -u 1 \"fontes/bibliotecas/*.c\" ./dist && node ferramentas/preparar-distribuicao.js",
     "testes-unitarios": "jest --coverage",
     "executar": "ts-node fontes/ilc.ts",
-    "publicar-npm": "yarn empacotar && npm publish ./dist --access public"
+    "publicar-npm": "yarn empacotar && npm publish ./dist"
   },
   "dependencies": {
     "@designliquido/llvm-bindings": "^10.1.0",
