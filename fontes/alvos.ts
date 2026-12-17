@@ -22,6 +22,16 @@ export const ALVOS: Record<string, AlvoCompilacao> = {
         nome: 'macos-arm64',
         triple: 'arm64-apple-macosx14.0.0',
         extensaoExecutavel: ''
+    },
+    'wasm32-wasi': {
+        nome: 'wasm32-wasi',
+        triple: 'wasm32-unknown-wasi',
+        extensaoExecutavel: '.wasm'
+    },
+    'wasm32-freestanding': {
+        nome: 'wasm32-freestanding',
+        triple: 'wasm32-unknown-unknown',
+        extensaoExecutavel: '.wasm'
     }
 };
 

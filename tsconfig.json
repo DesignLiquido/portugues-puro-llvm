@@ -12,11 +12,13 @@
         "experimentalDecorators": true,
         "strictNullChecks": false,
         "strictPropertyInitialization": false,
+        "noImplicitAny": false,
         "types": ["node", "jest"]
     },
     "exclude": [
         "coverage",
         "dist/**/*",
+        "exemplos",
         "jest.config.ts",
         "node_modules",
         "testes"
