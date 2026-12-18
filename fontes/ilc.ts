@@ -9,6 +9,7 @@ import { PipelineResolucao } from '@designliquido/portugues-puro/resolvedor/pipe
 import { ALVOS, alvoPadrao } from './alvos';
 import { comandoCompilarExecutavel, flagsLigacaoDlls, resolverCadeiaFerramentas } from './cadeia-ferramentas';
 import { CompiladorLLVM } from './compilador-llvm';
+import { nomeSimboloExportado } from './rotinas/gerenciador-rotinas';
 
 function lerArquivoPop(caminho: string): string[] {
     const buf = fs.readFileSync(caminho);
@@ -44,6 +45,7 @@ programaCli
     .option('--emitir-lst', 'Imprime o relatório diagnóstico .lst no stdout', false)
     .option('--strict', 'Aplica restrições legadas de aninhamento de controle de fluxo', false)
     .option('--ignorar-erros', 'Prossegue com emissão mesmo diante de erros não fatais do frontend', false)
+    .option('-b, --biblioteca', 'Compila como biblioteca dinâmica (.dll / .so / .dylib) com ABI C', false)
     .option('-a, --alvo <alvo>', 'Alvo de compilação (windows-x64, linux-x64, macos-arm64)')
     .action((entrada: string, opcoes: {
         saida?: string;
@@ -51,6 +53,7 @@ programaCli
         emitirLst?: boolean;
         strict?: boolean;
         ignorarErros?: boolean;
+        biblioteca?: boolean;
         alvo?: string;
     }) => {
         const linhas = carregarLinhasEntrada(entrada);
@@ -62,7 +65,11 @@ programaCli
         }
 
         const alvo = opcoes.alvo ? (ALVOS[opcoes.alvo] ?? alvoPadrao()) : alvoPadrao();
-        const compilador = new CompiladorLLVM({ alvo, ignorarErros: Boolean(opcoes.ignorarErros) });
+        const compilador = new CompiladorLLVM({
+            alvo,
+            ignorarErros: Boolean(opcoes.ignorarErros),
+            bibliotecaDinamica: Boolean(opcoes.biblioteca)
+        });
         const ir = compilador.compilar(resolvido);
 
         if (opcoes.emitirIr) {
@@ -84,8 +91,15 @@ programaCli
                 extras.push(arquivoRuntime);
             }
             extras.push(...flagsLigacaoDlls(resolvido.externas, alvo));
+            if (opcoes.biblioteca && alvo.nome.startsWith('windows')) {
+                for (const entrada of resolvido.catalogoRotinas.listarEntradas()) {
+                    const texto = entrada.assinaturas[0]?.texto ?? '';
+                    const sim = nomeSimboloExportado(texto, entrada.rotinaId);
+                    extras.push(`-Wl,/EXPORT:${sim}`);
+                }
+            }
 
-            const [cmd, args] = comandoCompilarExecutavel(cadeia, arquivoIr, opcoes.saida, extras);
+            const [cmd, args] = comandoCompilarExecutavel(cadeia, arquivoIr, opcoes.saida, extras, Boolean(opcoes.biblioteca));
             execFileSync(cmd, args, { stdio: 'inherit' });
             fs.rmSync(tempDir, { recursive: true, force: true });
         }

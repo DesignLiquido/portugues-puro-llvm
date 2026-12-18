@@ -29,6 +29,7 @@ export interface OpcoesCompilacaoLlvm {
     nomeModulo?: string;
     alvo?: AlvoCompilacao;
     ignorarErros?: boolean;
+    bibliotecaDinamica?: boolean;
     resolvedorSimboloExterno?: ResolvedorSimboloExterno;
 }
 
@@ -57,13 +58,16 @@ export class CompiladorLLVM {
     private funcaoPrintf?: llvm.Function;
 
     private ignorarErros: boolean;
+    private bibliotecaDinamica: boolean;
+    private alvo: AlvoCompilacao;
 
     constructor(opcoes: OpcoesCompilacaoLlvm = {}) {
-        const alvo = opcoes.alvo ?? alvoPadrao();
+        this.alvo = opcoes.alvo ?? alvoPadrao();
         this.ignorarErros = Boolean(opcoes.ignorarErros);
+        this.bibliotecaDinamica = Boolean(opcoes.bibliotecaDinamica);
         this.contexto = new llvm.LLVMContext();
         this.modulo = new llvm.Module(opcoes.nomeModulo ?? 'portugues_puro', this.contexto);
-        this.modulo.setTargetTriple(alvo.triple);
+        this.modulo.setTargetTriple(this.alvo.triple);
         this.construtor = new llvm.IRBuilder(this.contexto);
         this.resolvedorTipos = new ResolvedorTiposLlvm(this.contexto, this.construtor);
         this.globais = new GerenciadorGlobaisLlvm(this.modulo, this.construtor, this.resolvedorTipos);
@@ -105,7 +109,12 @@ export class CompiladorLLVM {
         this.runtime.inicializar();
         this.globais.emitirGlobais(programa.globais, programa.tipos);
         this.ffi.declararExternas(programa.externas);
-        this.rotinas.declararTodas(programa.catalogoRotinas, programa.tipos);
+        this.rotinas.declararTodas(
+            programa.catalogoRotinas,
+            programa.tipos,
+            this.bibliotecaDinamica,
+            this.alvo.nome.startsWith('windows')
+        );
 
         const expressoes = new CompiladorExpressoesLlvm(
             this.construtor,
@@ -117,6 +126,10 @@ export class CompiladorLLVM {
 
         for (const rotinaCompilada of this.rotinas.listar()) {
             this.compilarCorpoRotina(rotinaCompilada, expressoes);
+        }
+
+        if (this.bibliotecaDinamica) {
+            return this.modulo.print();
         }
 
         this.slotsLocais.clear();

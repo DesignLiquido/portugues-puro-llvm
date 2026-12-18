@@ -92,29 +92,35 @@ export function flagsLigacaoDlls(externas: EntradaExternaInterface[], alvo: Alvo
 }
 
 /**
- * Monta o comando para compilar um arquivo `.ll` (e arquivos auxiliares/bibliotecas) em executável nativo.
+ * Monta o comando para compilar um arquivo `.ll` (e arquivos auxiliares/bibliotecas) em executável
+ * ou biblioteca dinâmica (`.dll` / `.so` / `.dylib`).
  * @param cadeia Configuração da cadeia de ferramentas.
  * @param arquivoIr Caminho do arquivo `.ll`.
- * @param arquivoSaida Caminho do executável de saída.
+ * @param arquivoSaida Caminho do binário de saída.
  * @param extras Arquivos C/objeto adicionais e flags `-l...`.
+ * @param bibliotecaDinamica Quando `true`, gera biblioteca compartilhada (`-shared` e `-fPIC` em POSIX).
  */
 export function comandoCompilarExecutavel(
     cadeia: CadeiaFerramentas,
     arquivoIr: string,
     arquivoSaida: string,
-    extras: string[] = []
+    extras: string[] = [],
+    bibliotecaDinamica = false
 ): [string, string[]] {
     const [programa, ...prefixo] = cadeia.compiladorC;
     const args: string[] = [...prefixo];
+    const flagsShared = bibliotecaDinamica
+        ? (cadeia.alvo.nome.startsWith('windows') ? ['-shared'] : ['-shared', '-fPIC'])
+        : [];
     if (cadeia.usarWsl) {
         const extrasWsl = extras.map(item => (item.startsWith('-') ? item : caminhoParaWsl(item)));
-        args.push(caminhoParaWsl(arquivoIr), ...extrasWsl, '-o', caminhoParaWsl(arquivoSaida));
+        args.push(...flagsShared, caminhoParaWsl(arquivoIr), ...extrasWsl, '-o', caminhoParaWsl(arquivoSaida));
         return [programa, args];
     }
     if (cadeia.cruzada && !cadeia.ehZig) {
         args.push(`--target=${cadeia.alvo.triple}`);
         if (cadeia.sysroot) args.push(`--sysroot=${cadeia.sysroot}`);
     }
-    args.push(arquivoIr, ...extras, '-o', arquivoSaida);
+    args.push(...flagsShared, arquivoIr, ...extras, '-o', arquivoSaida);
     return [programa, args];
 }

@@ -5,33 +5,39 @@ export interface AlvoCompilacao {
     nome: string;
     triple: string;
     extensaoExecutavel: string;
+    extensaoBiblioteca: string;
 }
 
 export const ALVOS: Record<string, AlvoCompilacao> = {
     'windows-x64': {
         nome: 'windows-x64',
         triple: 'x86_64-pc-windows-msvc',
-        extensaoExecutavel: '.exe'
+        extensaoExecutavel: '.exe',
+        extensaoBiblioteca: '.dll'
     },
     'linux-x64': {
         nome: 'linux-x64',
         triple: 'x86_64-pc-linux-gnu',
-        extensaoExecutavel: ''
+        extensaoExecutavel: '',
+        extensaoBiblioteca: '.so'
     },
     'macos-arm64': {
         nome: 'macos-arm64',
         triple: 'arm64-apple-macosx14.0.0',
-        extensaoExecutavel: ''
+        extensaoExecutavel: '',
+        extensaoBiblioteca: '.dylib'
     },
     'wasm32-wasi': {
         nome: 'wasm32-wasi',
         triple: 'wasm32-unknown-wasi',
-        extensaoExecutavel: '.wasm'
+        extensaoExecutavel: '.wasm',
+        extensaoBiblioteca: '.wasm'
     },
     'wasm32-freestanding': {
         nome: 'wasm32-freestanding',
         triple: 'wasm32-unknown-unknown',
-        extensaoExecutavel: '.wasm'
+        extensaoExecutavel: '.wasm',
+        extensaoBiblioteca: '.wasm'
     }
 };
 
