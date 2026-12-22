@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@designliquido/llvm-bindings": "^10.1.0",
-    "@designliquido/portugues-puro": "^0.0.1",
+    "@designliquido/portugues-puro": "^0.1.0",
     "commander": "^12.1.0"
   },
   "devDependencies": {

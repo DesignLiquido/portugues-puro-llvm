@@ -286,10 +286,10 @@
     cmake-js "^8.0.0"
     node-addon-api "^8.6.0"
 
-"@designliquido/portugues-puro@^0.0.1":
-  version "0.0.1"
-  resolved "https://registry.yarnpkg.com/@designliquido/portugues-puro/-/portugues-puro-0.0.1.tgz#6696392f4249bfb662522e01df885d3bcc3baf3a"
-  integrity sha512-NFZ9ZS8/2AJFGweOimOvomBMUMJwnzEVVq12z2wxqayW+ktZvHpHDuX6TZfVTPrqP0vsJkT2qEfUcoTVnhFpxQ==
+"@designliquido/portugues-puro@^0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@designliquido/portugues-puro/-/portugues-puro-0.1.0.tgz#21a9de88923368f94c64e5a3d50c5fc0a1c2bf86"
+  integrity sha512-CmLs8/PumfqAR421eD4x808j91lV1qZE5f3KJTpywXrZNXAitwXFreET9TcK2eMZcWgyi0oH0QIarLNJYIifkA==
 
 "@inquirer/ansi@^2.1.2":
   version "2.1.2"
